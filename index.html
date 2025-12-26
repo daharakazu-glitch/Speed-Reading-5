@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Reading 5: Bicycles in Cities</title>
+    
+    <!-- エラーハンドリング -->
+    <script>
+        window.onerror = function(msg, url, line, col, error) {
+            console.error('Global Error:', msg, error);
+            return false;
+        };
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel" data-presets="env,react">
+        // --- Icons ---
+        const Icons = {
+            Volume2: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            ),
+            Mic: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+            ),
+            Check: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="20 6 9 17 4 12"></polyline></svg>
+            ),
+            X: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            ),
+            RotateCcw: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M1 4v6h6"></path><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+            ),
+            Globe: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            ),
+            HelpCircle: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            ),
+            GripVertical: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="9" cy="12" r="1"></circle><circle cx="9" cy="5" r="1"></circle><circle cx="9" cy="19" r="1"></circle><circle cx="15" cy="12" r="1"></circle><circle cx="15" cy="5" r="1"></circle><circle cx="15" cy="19" r="1"></circle></svg>
+            ),
+            Settings: ({ className }) => (
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            )
+        };
+
+        // --- Data: 速読5 (Bicycles in Cities) ---
+        // Note: Ordering logic for quizzes is handled separately.
+        // Reading Practice Order: 1 -> C -> A -> B -> 5 (Logical Flow)
+        // PDF Scrambled Labels: A (For several years...), B (But no bicycle lanes...), C (In a great many cities...)
+
+        const STORY_DATA = [
+            {
+                id: 'intro',
+                title: 'Introduction (1)',
+                sentences: [
+                    { id: 'i1', en: "Some people think they have an answer to the problems of automobile crowding and dirty air in large cities.", jp: "大都市の車の混雑と汚れた空気というやっかいな問題に対する解決策があると考えている人々もいます。" },
+                    { id: 'i2', en: "Their answer is the bicycle.", jp: "彼らの解決策とは自転車です。" }
+                ]
+            },
+            {
+                id: 'C',
+                title: 'Part C',
+                sentences: [
+                    { id: 'c1', en: "In a great many cities, hundreds of people ride bicycles to work every day.", jp: "とても多くの都市で、何百人もの人々が毎日自転車で通勤しています。" },
+                    { id: 'c2', en: "In New York City, some bike riders have even formed a group called \"Bike for a Better City.\"", jp: "ニューヨーク市では、自転車を利用している人々の中には、「自転車で住みよい都市を」と呼ばれる団体を組織化することまでしている人々もいます。" },
+                    { id: 'c3', en: "They claim that if more people rode bicycles to work, there would be fewer automobiles in the downtown section of the city and therefore less dirty air from car engines.", jp: "彼らは、もっと多くの人々が自転車通勤をするようになれば、市の中心地区の車の数が減り、その結果、車のエンジンから排出される汚れた空気も少なくなるだろうと主張しています。" }
+                ]
+            },
+            {
+                id: 'A',
+                title: 'Part A',
+                sentences: [
+                    { id: 'a1', en: "For several years this group has been trying to get the city government to help bicycle riders.", jp: "数年前から、この団体は市当局に自転車利用者の便宜をはかるようにと働きかけてきています。" },
+                    { id: 'a2', en: "For example, they want the city to make special lanes for bicycles only on some of the main streets, because when bicycle riders must use the same lanes as cars, accidents happen.", jp: "たとえば、彼らは市当局に主要な通りのいくつかに自転車専用の特別車線を作ってほしいと思っています。なぜなら、自転車利用者が車と同じ車線を走らなければならない場合は、事故が起こるからです。" },
+                    { id: 'a3', en: "If there were special lanes, more people would use bikes.", jp: "特別な車線ができれば、もっと多くの人々が自転車を利用するようになるのにと考えているのです。" }
+                ]
+            },
+            {
+                id: 'B',
+                title: 'Part B',
+                sentences: [
+                    { id: 'b1', en: "But no bicycle lanes have been made. Not everyone thinks they are a good idea.", jp: "しかし、自転車専用車線はまだ作られていません。自転車専用車線はよい考えだとすべての人々が思っているわけではありません。" },
+                    { id: 'b2', en: "Taxi drivers don't like the idea; they say it will slow traffic.", jp: "タクシーの運転手たちはこの考えに反対しています。彼らは、そんなことをすると交通の流れのスピードを落としてしまうと言うのです。" },
+                    { id: 'b3', en: "Some store owners on the main streets don't like the idea either; they say that if there were less traffic, they would have less business.", jp: "主要な通りに店を持っている人々の中にもその考えに反対している人々がいます。彼らは、交通量が減れば売り上げも減ってしまうと言うのです。" },
+                    { id: 'b4', en: "And most people live too far from downtown to travel by bike.", jp: "そして、大部分の人々は中心部からあまりにも遠くに住んでいて自転車で行き来をすることはできないのです。" }
+                ]
+            },
+            {
+                id: 'conclusion',
+                title: 'Conclusion (5)',
+                sentences: [
+                    { id: 'co1', en: "The city government has not yet decided what to do. They want to keep everyone happy.", jp: "市当局はどうしたらいいかまだ決めかねています。市当局はすべての人々を満足させたいと思っているのです。" },
+                    { id: 'co2', en: "On weekends, Central Park, the largest piece of open ground in New York, is closed to cars, and the roads may be used by bicycles only.", jp: "週末になると、ニューヨークで最大の広々とした土地区画であるセントラル・パークは車が締め出され、その道路の使用は自転車だけに許されます。" },
+                    { id: 'co3', en: "But \"Bike for a Better City\" says that this is not enough and that they will keep fighting to get bicycle lanes downtown.", jp: "しかし、「自転車で住みよい都市を」の人々は、これでは不十分であり、町の中心部に自転車専用道路ができるよう戦い続けていくと言っています。" }
+                ]
+            }
+        ];
+
+        // Ordering Logic: PDF Answer is 1 -> C -> A -> B -> 5
+        const ORDERING_ITEMS = [
+            { id: 'A', content: "For several years this group has been trying to get the city government to help bicycle riders..." },
+            { id: 'B', content: "But no bicycle lanes have been made. Not everyone thinks they are a good idea. Taxi drivers don't like..." },
+            { id: 'C', content: "In a great many cities, hundreds of people ride bicycles to work every day. In New York City..." }
+        ];
+
+        // True/False Questions
+        const TF_QUESTIONS = [
+            { id: 'q1', text: "(ア) Some people think the bicycle will solve the problems of automobile crowding and dirty air in large cities.", answer: true },
+            { id: 'q2', text: "(イ) Bicycles are very popular in New York because New York has good and safe roads for bicycles only.", answer: false, explanation: "Part B states that no bicycle lanes have been made yet." },
+            { id: 'q3', text: "(ウ) “Bike for a Better City” is a group organized by the city government.", answer: false, explanation: "Part C says bike riders formed the group themselves, not the government." },
+            { id: 'q4', text: "(エ) The city government also wants more people to use bicycles instead of cars.", answer: false, explanation: "Part 5 implies the government is undecided and trying to keep everyone (including taxi drivers who oppose it) happy." },
+            { id: 'q5', text: "(オ) Some people don't think that bicycle lanes are a good idea.", answer: true, explanation: "Taxi drivers and store owners oppose it (Part B)." },
+            { id: 'q6', text: "(カ) The city government wants to keep everyone happy and has not yet decided what to do.", answer: true }
+        ];
+
+        // --- Helper Functions ---
+
+        const calculateSimilarity = (str1, str2) => {
+            if (!str1 || !str2) return 0;
+            const normalize = (s) => s.toLowerCase().replace(/[^\w\s]/g, '').trim();
+            const s1 = normalize(str1).split(/\s+/);
+            const s2 = normalize(str2).split(/\s+/);
+            
+            const intersection = s1.filter(word => s2.includes(word));
+            const score = Math.round((intersection.length / Math.max(s1.length, s2.length)) * 100);
+            return Math.min(100, Math.max(0, score));
+        };
+
+        // --- Components ---
+
+        const TabButton = ({ active, onClick, children }) => (
+            <button
+                onClick={onClick}
+                className={`px-8 py-4 rounded-t-xl font-bold text-xl transition-colors ${
+                active 
+                    ? 'bg-green-600 text-white shadow-lg z-10' 
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+            >
+                {children}
+            </button>
+        );
+
+        // --- Ordering Quiz Component ---
+        function OrderingQuiz() {
+            const [items, setItems] = React.useState(ORDERING_ITEMS);
+            const [isCorrect, setIsCorrect] = React.useState(null);
+            
+            const introText = STORY_DATA.find(s => s.id === 'intro')?.sentences.map(s => s.en).join(' ');
+            const conclusionText = STORY_DATA.find(s => s.id === 'conclusion')?.sentences.map(s => s.en).join(' ');
+
+            const handleDragStart = (e, index) => {
+                e.dataTransfer.setData('text/plain', index.toString());
+            };
+
+            const handleDragOver = (e) => {
+                e.preventDefault();
+            };
+
+            const handleDrop = (e, dropIndex) => {
+                e.preventDefault();
+                const dragIndex = parseInt(e.dataTransfer.getData('text/plain'));
+                if (dragIndex === dropIndex) return;
+                if (isNaN(dragIndex)) return;
+
+                const newItems = [...items];
+                const [draggedItem] = newItems.splice(dragIndex, 1);
+                newItems.splice(dropIndex, 0, draggedItem);
+                
+                setItems(newItems);
+                setIsCorrect(null);
+            };
+
+            const checkOrder = () => {
+                const currentOrderIds = items.map(item => item.id).join('');
+                // Answer: C -> A -> B
+                if (currentOrderIds === 'CAB') { 
+                    setIsCorrect(true);
+                } else {
+                    setIsCorrect(false);
+                }
+            };
+
+            return (
+                <div className="space-y-10 animate-fade-in">
+                    <div className="bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
+                        <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
+                            <Icons.HelpCircle className="w-8 h-8 text-green-500" />
+                            Question 1: Reorder the paragraphs
+                        </h2>
+                        <p className="text-2xl text-gray-700 mb-10 leading-relaxed">
+                            The story begins with part 1 and ends with part 5. <br/>
+                            Drag and drop <span className="font-bold text-green-600">A</span>, <span className="font-bold text-green-600">B</span>, and <span className="font-bold text-green-600">C</span> to complete the story.
+                        </p>
+
+                        {/* Static Intro */}
+                        <div className="bg-gray-100 p-8 rounded-xl border-l-8 border-green-400 mb-8">
+                            <span className="font-bold text-green-800 text-2xl block mb-3">1 (Start)</span>
+                            <p className="text-2xl leading-loose text-gray-900">{introText}</p>
+                        </div>
+
+                        {/* Draggable Area */}
+                        <div className="space-y-6 pl-4 md:pl-10 border-l-4 border-dashed border-gray-300 py-6">
+                            {items.map((item, index) => (
+                                <div
+                                    key={item.id}
+                                    draggable
+                                    onDragStart={(e) => handleDragStart(e, index)}
+                                    onDragOver={handleDragOver}
+                                    onDrop={(e) => handleDrop(e, index)}
+                                    className="flex items-start gap-6 p-6 bg-white border-2 border-gray-200 rounded-xl cursor-move hover:border-green-400 hover:shadow-lg transition-all active:cursor-grabbing group"
+                                >
+                                    <div className="flex flex-col items-center justify-center pt-2 text-gray-400 group-hover:text-green-500">
+                                        <Icons.GripVertical className="w-8 h-8" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <span className="inline-block px-4 py-2 mb-3 text-lg font-bold text-white bg-green-500 rounded-lg">
+                                            {item.id}
+                                        </span>
+                                        <p className="text-2xl text-gray-900 leading-loose">{item.content}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Static Conclusion */}
+                        <div className="bg-gray-100 p-8 rounded-xl border-l-8 border-green-400 mt-8">
+                            <span className="font-bold text-green-800 text-2xl block mb-3">5 (End)</span>
+                            <p className="text-2xl leading-loose text-gray-900">{conclusionText}</p>
+                        </div>
+
+                        <div className="mt-12 flex items-center gap-8">
+                            <button
+                                onClick={checkOrder}
+                                className="flex items-center gap-3 px-10 py-5 bg-green-600 text-white text-xl rounded-xl font-bold hover:bg-green-700 transition-colors shadow-lg active:transform active:scale-95"
+                            >
+                                Check Order
+                            </button>
+                            
+                            {isCorrect === true && (
+                                <div className="flex items-center gap-3 text-green-600 font-bold text-2xl animate-pulse">
+                                    <Icons.Check className="w-10 h-10" />
+                                    Correct! (1 → C → A → B → 5)
+                                </div>
+                            )}
+                            {isCorrect === false && (
+                                <div className="flex items-center gap-3 text-red-500 font-bold text-2xl">
+                                    <Icons.RotateCcw className="w-8 h-8" />
+                                    Try again. Review the logical flow: Problem (1) -> Examples/Group (C) -> Action/Proposal (A) -> Opposition (B) -> Status (5).
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- True/False Quiz Component ---
+        function TFQuiz() {
+            const [answers, setAnswers] = React.useState({});
+            const [showResults, setShowResults] = React.useState(false);
+
+            const handleAnswer = (questionId, value) => {
+                if (showResults) return;
+                setAnswers(prev => ({...prev, [questionId]: value}));
+            };
+
+            const checkAnswers = () => {
+                setShowResults(true);
+            };
+
+            const resetQuiz = () => {
+                setAnswers({});
+                setShowResults(false);
+            };
+
+            const score = TF_QUESTIONS.reduce((acc, q) => {
+                return acc + (answers[q.id] === q.answer ? 1 : 0);
+            }, 0);
+
+            return (
+                <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+                    <div className="bg-white p-10 rounded-2xl shadow-sm border border-gray-200">
+                        <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
+                            <Icons.HelpCircle className="w-8 h-8 text-green-500" />
+                            Question 2: True or False
+                        </h2>
+                        <p className="text-2xl text-gray-700 mb-10 leading-relaxed">Mark T (True) if the statement matches the story, F (False) if it does not.</p>
+
+                        <div className="space-y-6">
+                            {TF_QUESTIONS.map((q) => {
+                                const isAnswered = answers[q.id] !== undefined;
+                                const isCorrect = isAnswered && answers[q.id] === q.answer;
+                                
+                                return (
+                                    <div key={q.id} className="p-6 border-2 border-gray-100 rounded-xl hover:bg-gray-50 transition-colors">
+                                        <p className="text-2xl text-gray-900 mb-4 font-medium">{q.text}</p>
+                                        <div className="flex gap-4">
+                                            <button
+                                                onClick={() => handleAnswer(q.id, true)}
+                                                className={`flex-1 py-3 px-6 rounded-lg font-bold text-xl transition-all ${
+                                                    answers[q.id] === true
+                                                        ? showResults 
+                                                            ? q.answer === true ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+                                                            : 'bg-blue-600 text-white'
+                                                        : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                                                }`}
+                                            >
+                                                True (T)
+                                            </button>
+                                            <button
+                                                onClick={() => handleAnswer(q.id, false)}
+                                                className={`flex-1 py-3 px-6 rounded-lg font-bold text-xl transition-all ${
+                                                    answers[q.id] === false
+                                                        ? showResults 
+                                                            ? q.answer === false ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+                                                            : 'bg-blue-600 text-white'
+                                                        : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                                                }`}
+                                            >
+                                                False (F)
+                                            </button>
+                                        </div>
+                                        {showResults && (
+                                            <div className={`mt-4 p-4 rounded-lg ${isCorrect ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+                                                <div className="flex items-center gap-2 font-bold mb-1">
+                                                    {isCorrect ? <Icons.Check className="w-5 h-5"/> : <Icons.X className="w-5 h-5"/>}
+                                                    {isCorrect ? 'Correct!' : 'Incorrect.'}
+                                                </div>
+                                                {q.explanation && (
+                                                    <p className="text-lg">{q.explanation}</p>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        {!showResults ? (
+                            <button
+                                onClick={checkAnswers}
+                                disabled={Object.keys(answers).length < TF_QUESTIONS.length}
+                                className="mt-12 w-full py-5 bg-green-600 text-white text-xl rounded-xl font-bold hover:bg-green-700 transition-colors shadow-lg disabled:bg-gray-300 disabled:cursor-not-allowed"
+                            >
+                                Check Answers
+                            </button>
+                        ) : (
+                             <div className="mt-10 text-center">
+                                <p className="text-3xl font-bold text-gray-900 mb-6">Score: {score} / {TF_QUESTIONS.length}</p>
+                                <button
+                                    onClick={resetQuiz}
+                                    className="px-10 py-4 bg-gray-600 text-white text-xl rounded-xl font-bold hover:bg-gray-700 transition-colors shadow-lg"
+                                >
+                                    Retry
+                                </button>
+                             </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        // --- Reading Practice Component ---
+        
+        function PracticeCard({ sentence, showTranslation, voice }) {
+            const [isRecording, setIsRecording] = React.useState(false);
+            const [score, setScore] = React.useState(null);
+            const [recognizedText, setRecognizedText] = React.useState('');
+            const recognitionRef = React.useRef(null);
+
+            const playAudio = () => {
+                const utterance = new SpeechSynthesisUtterance(sentence.en);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.9;
+                
+                if (voice) {
+                    utterance.voice = voice;
+                    utterance.lang = voice.lang;
+                }
+
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(utterance);
+            };
+
+            const toggleRecording = () => {
+                if (isRecording) {
+                    if (recognitionRef.current) {
+                        recognitionRef.current.stop();
+                    }
+                    setIsRecording(false);
+                } else {
+                    startRecording();
+                }
+            };
+
+            const startRecording = () => {
+                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                    console.warn("Speech recognition not supported");
+                    return;
+                }
+
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognitionRef.current = new SpeechRecognition();
+                recognitionRef.current.lang = 'en-US';
+                recognitionRef.current.continuous = false;
+                recognitionRef.current.interimResults = false;
+
+                recognitionRef.current.onstart = () => {
+                    setIsRecording(true);
+                    setScore(null);
+                    setRecognizedText('');
+                };
+
+                recognitionRef.current.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    setRecognizedText(transcript);
+                    const calculatedScore = calculateSimilarity(sentence.en, transcript);
+                    setScore(calculatedScore);
+                    setIsRecording(false);
+                };
+
+                recognitionRef.current.onerror = (event) => {
+                    console.error(event.error);
+                    setIsRecording(false);
+                };
+
+                recognitionRef.current.onend = () => {
+                    setIsRecording(false);
+                };
+
+                recognitionRef.current.start();
+            };
+
+            return (
+                <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg transition-shadow">
+                    <div className="flex flex-col md:flex-row gap-8">
+                        <div className="flex-1 space-y-4">
+                            <p className="text-3xl text-gray-900 leading-loose font-medium">
+                                {sentence.en}
+                            </p>
+                            
+                            <div className={`overflow-hidden transition-all duration-300 ${showTranslation ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'}`}>
+                                <p className="text-xl text-gray-600 border-l-4 border-green-300 pl-5 py-2 mt-4 leading-relaxed">
+                                    {sentence.jp}
+                                </p>
+                            </div>
+
+                            {score !== null && (
+                                <div className={`mt-6 p-6 rounded-xl text-lg ${score > 80 ? 'bg-green-50 text-green-800' : 'bg-orange-50 text-orange-800'}`}>
+                                    <div className="flex items-center gap-4 mb-2">
+                                        <span className="font-bold text-2xl">Score: {score}/100</span>
+                                        <span className="text-xl opacity-85">
+                                            {score > 80 ? "Great job!" : "Keep practicing!"}
+                                        </span>
+                                    </div>
+                                    <p className="text-lg italic opacity-90">You said: "{recognizedText}"</p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex md:flex-col gap-4 flex-shrink-0 pt-2 justify-center md:justify-start">
+                            <button
+                                onClick={playAudio}
+                                className="p-5 bg-green-50 text-green-600 rounded-full hover:bg-green-100 transition-colors shadow-sm"
+                                title="Listen"
+                            >
+                                <Icons.Volume2 className="w-10 h-10" />
+                            </button>
+                            
+                            <button
+                                onClick={toggleRecording}
+                                className={`p-5 rounded-full transition-all shadow-sm ${
+                                    isRecording 
+                                        ? 'bg-red-100 text-red-600 animate-pulse ring-4 ring-red-200' 
+                                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                                }`}
+                                title={isRecording ? "Stop Recording" : "Start Recording"}
+                            >
+                                <Icons.Mic className="w-10 h-10" />
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function ReadingPractice() {
+            const [showTranslation, setShowTranslation] = React.useState(true);
+            const [availableVoices, setAvailableVoices] = React.useState([]);
+            const [selectedVoice, setSelectedVoice] = React.useState(null);
+
+            React.useEffect(() => {
+                const loadVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    const englishVoices = voices.filter(voice => 
+                        voice.lang.startsWith('en-')
+                    );
+                    
+                    const preferredVoice = englishVoices.find(voice => 
+                        voice.name === 'Google US English' || 
+                        (voice.name.includes('Google') && voice.lang === 'en-US')
+                    );
+
+                    setAvailableVoices(englishVoices);
+                    if (englishVoices.length > 0 && !selectedVoice) {
+                        setSelectedVoice(preferredVoice || englishVoices[0]);
+                    }
+                };
+
+                loadVoices();
+                if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                    window.speechSynthesis.onvoiceschanged = loadVoices;
+                }
+            }, []);
+            
+            return (
+                <div className="space-y-10 animate-fade-in">
+                    <div className="flex flex-col md:flex-row justify-between items-center bg-white p-8 rounded-2xl shadow-sm border border-gray-200 sticky top-0 z-10 gap-4">
+                        <h2 className="text-3xl font-bold text-gray-900">Practice & Recording</h2>
+                        
+                        <div className="flex flex-col md:flex-row gap-4 items-center w-full md:w-auto">
+                            <div className="flex items-center gap-2 bg-gray-50 px-4 py-2 rounded-xl border border-gray-200 w-full md:w-auto">
+                                <Icons.Settings className="w-5 h-5 text-gray-500" />
+                                <select 
+                                    className="bg-transparent border-none text-gray-700 text-lg focus:ring-0 w-full md:w-64"
+                                    onChange={(e) => {
+                                        const voice = availableVoices.find(v => v.name === e.target.value);
+                                        setSelectedVoice(voice);
+                                    }}
+                                    value={selectedVoice ? selectedVoice.name : ''}
+                                >
+                                    {availableVoices.length === 0 && <option>Loading voices...</option>}
+                                    {availableVoices.map(voice => (
+                                        <option key={voice.name} value={voice.name}>
+                                            {voice.name} ({voice.lang})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <button
+                                onClick={() => setShowTranslation(!showTranslation)}
+                                className="flex items-center gap-3 px-8 py-4 text-xl font-bold text-green-600 bg-green-50 rounded-full hover:bg-green-100 transition-colors w-full md:w-auto justify-center"
+                            >
+                                <Icons.Globe className="w-6 h-6" />
+                                {showTranslation ? 'Hide Translation' : 'Show Translation'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="space-y-12 pb-16">
+                        {STORY_DATA.map((section) => (
+                            <div key={section.id} className="space-y-8">
+                                {section.id !== 'intro' && section.id !== 'conclusion' && (
+                                    <div className="flex items-center gap-6 my-10">
+                                        <div className="h-px bg-gray-300 flex-1"></div>
+                                        <span className="text-xl font-bold text-gray-500 uppercase tracking-widest">{section.title}</span>
+                                        <div className="h-px bg-gray-300 flex-1"></div>
+                                    </div>
+                                )}
+                                
+                                {section.sentences.map((sentence) => (
+                                    <PracticeCard 
+                                        key={sentence.id} 
+                                        sentence={sentence} 
+                                        showTranslation={showTranslation}
+                                        voice={selectedVoice}
+                                    />
+                                ))}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // --- Main App Component ---
+
+        function App() {
+            const [activeTab, setActiveTab] = React.useState('sort');
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 max-w-7xl mx-auto">
+                    <div className="bg-white rounded-2xl shadow-xl overflow-hidden min-h-[700px] flex flex-col">
+                        <header className="bg-green-600 text-white p-8">
+                            <h1 className="text-4xl font-bold tracking-wide">English Speed Reading: Bicycles in Cities</h1>
+                            <p className="text-green-100 mt-3 text-2xl">2025 Winter Course - Speed Reading 5</p>
+                        </header>
+
+                        <div className="flex border-b border-gray-200 px-8 pt-6 gap-3 bg-white overflow-x-auto">
+                            <TabButton active={activeTab === 'sort'} onClick={() => setActiveTab('sort')}>
+                                1. Ordering
+                            </TabButton>
+                            <TabButton active={activeTab === 'quiz'} onClick={() => setActiveTab('quiz')}>
+                                2. True/False
+                            </TabButton>
+                            <TabButton active={activeTab === 'read'} onClick={() => setActiveTab('read')}>
+                                3. Reading Practice
+                            </TabButton>
+                        </div>
+
+                        <main className="flex-1 p-10 bg-gray-50">
+                            {activeTab === 'sort' && <OrderingQuiz />}
+                            {activeTab === 'quiz' && <TFQuiz />}
+                            {activeTab === 'read' && <ReadingPractice />}
+                        </main>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- Mount ---
+        const init = () => {
+            const rootEl = document.getElementById('root');
+            if (rootEl) {
+                try {
+                    if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
+                        throw new Error("React library failed to load.");
+                    }
+                    const root = ReactDOM.createRoot(rootEl);
+                    root.render(<App />);
+                } catch (e) {
+                    console.error("Rendering Error:", e);
+                    rootEl.innerHTML = '<div style="color:red;padding:20px;"><h2>Application Error</h2><p>' + e.message + '</p></div>';
+                }
+            } else {
+                console.error('Root element not found');
+            }
+        };
+
+        if (document.readyState === 'complete') {
+            init();
+        } else {
+            window.addEventListener('load', init);
+        }
+    </script>
+</body>
+</html>
